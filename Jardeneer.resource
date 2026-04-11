@@ -6,7 +6,10 @@ Library          DateTime
 
 
 *** Variables ***
-${ValidateXPATH}    //div[@id="plotsToValidate"]    
+${ValidateXPATH}    //div[@id="plotsToValidate"]
+${longSleep}    2
+${shortSleep}    0.5
+${controlWelcomePage}    //*[@id="informations"]    
 
 *** Keywords ***
 Open Browser To Jardeneer
@@ -85,7 +88,7 @@ Navigate to my space
     Select From List By Value    id=skillSelect    ${Niveau}
 
 Register to Jardeneer
-    [Arguments]    ${user}    ${password}    ${Prénom}    ${Nom}    ${Genre}    ${Date}    ${Adresse}    ${Ville}    ${Code postal}    ${Téléphone}    ${email}    ${Niveau}    
+    [Arguments]    ${user}    ${password}    ${Prénom}    ${Nom}    ${Genre}    ${Date}    ${Adresse}    ${Ville}    ${Code postal}    ${Téléphone}    ${email}    ${Niveau}    ${role}
     Click Element    xpath=//a[@href="registration.html"]
     Wait Until Page Contains Element    id=registrationForm    5s
     Input Text    id=loginInput    ${user}
@@ -100,10 +103,26 @@ Register to Jardeneer
     Input Text    id=phoneNumberInput    ${Téléphone}
     Input Text    id=emailInput    ${email}
     Select From List By Value    id=skillSelect    ${Niveau}
+    Select From List By Value    id=roleSelect    ${role}
     Sleep    2
     Click Button    id=registrationButton
     Wait Until Page Contains Element    //p[contains(text(), "Votre inscription est désormais en attente de validation")]    5s
     Element Should Contain    //p[contains(text(), "Votre inscription est désormais en attente de validation")]    Votre inscription est désormais en attente de validation
+
+Check Multiple Elements Are Present
+    [Arguments]    @{elementLocators}
+    FOR    ${locator}    IN    @{elementLocators}
+        Log    Tentative de trouver l'élément: ${locator}
+        Wait Until Page Contains Element    ${locator}    2
+        Page Should Contain Element    ${locator}
+    END
+
+Navigate To Page
+    [Arguments]    ${linkLocator}    ${expectedElement}
+    Click Element    ${linkLocator}
+    Wait Until Element Is Visible    ${expectedElement}    ${longSleep}
+    Page Should Contain Element    ${expectedElement}
+    Sleep    ${longSleep}
 
 Refresh Page Until Page Contains Element
     [Arguments]    ${xpath}
@@ -154,7 +173,7 @@ Validation de la parcelle mis a disposition
     Element Should Contain    xpath=//div[@id="plots"]    ${Prénom} ${Nom}
 
 Validation d'un membre
-    [Arguments]    ${Prénom}    ${Nom}    ${Niveau}
+    [Arguments]    ${Prénom}    ${Nom}    ${Niveau}    ${niveauM}
     Click Element    xpath=//a[@href="jardeeners.html"]
     Wait Until Page Contains Element    id=jardeenersToValidate    5s
     Page Should Contain Element    xpath=//div[@id="jardeenersToValidate"]//input[@id="firstNameInput"][@value="${Prénom}"]
@@ -162,7 +181,24 @@ Validation d'un membre
     Click Element    xpath=//div[@id="jardeenersToValidate"]//div[@class="panel"][.//input[@id="firstNameInput"][@value="${Prénom}"] and .//input[@id="lastNameInput"][@value="${Nom}"]]//input[@name="validateJardeenerButton"]
     Sleep    2
     Page Should Not Contain Element    xpath=//div[@id="jardeenersToValidate"]//input[@id="firstNameInput"][@value="${Prénom}"]
-    Page Should Contain Element    xpath=//*[@id="${Niveau}"]//input[@id="firstNameInput"][@value="${Prénom}"]
+    ${currentName}    Get Value    id=lastNameInput
+    IF    '${Nom}' == '${currentName}'
+        Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
+    ELSE IF    '${Niveau}' == 'CONFIRMED'
+        Click Button    id=${niveauM}JardeenersNextButton
+        Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
+    ELSE IF   '${Niveau}' == 'BEGINNER'
+        ${niveauM}=    Set Variable    ${niveauM.rstrip()}
+        Click Button    id=${niveauM}JardeenersNextButton
+        ${niveauM}=    Set Variable    ${niveauM}s
+        Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
+    ELSE IF  '${Niveau}' == 'EXPERT'
+        ${niveauM}=    Set Variable    ${niveauM.rstrip()}
+        Click Button    id=${niveauM}JardeenersNextButton
+        ${niveauM}=    Set Variable    ${niveauM}s
+        Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
+    END
+    
 
 Suppression d'un membre
     [Arguments]    ${Prénom}    ${Nom}    ${Niveau}

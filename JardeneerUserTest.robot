@@ -1,13 +1,15 @@
 *** Settings ***
-Documentation    Robot script for CuraHeal avec DataDriver.
+Documentation    Robot script for Jardeneer avec DataDriver.
 Resource        Jardeneer.resource
 Library          DataDriver    JadeneerUser.xlsx    sheet_name=Feuil1
 Test Setup       Open Browser To Jardeneer
 Test Teardown    End of test and close browser
 
 *** Variables ***
-${URL}                  http://localhost:8084/index.html
+${URL}                  http://localhost:8085/index.html
 ${BROWSER}              firefox
+&{JDD_LoginA}    user=admin    password=admin    Prénom=Roberta    Nom=Kirk    Genre=FEMALE    Date de naissance=1979-03-10    Adresse=23 rue de la gare    Ville=Paris    Code postal=75017    Téléphone=0652329812    email=roberta.kirk@gmail.com    Niveau=EXPERT    niveauM=expert  role=JARDEENER    
+
 
 *** Keywords ***
 Open Browser To Jardeneer
@@ -19,7 +21,7 @@ End of test and close browser
     Close Browser
 
 Register to Jardeneer
-    [Arguments]    ${user}    ${password}    ${Prénom}    ${Nom}    ${Genre}    ${Date}    ${Adresse}    ${Ville}    ${CP}    ${Téléphone}    ${email}    ${Niveau}    
+    [Arguments]    ${user}    ${password}    ${Prénom}    ${Nom}    ${Genre}    ${Date}    ${Adresse}    ${Ville}    ${CP}    ${Téléphone}    ${email}    ${Niveau}    ${role}    ${niveauM}   
     Click Element    xpath=//a[@href="registration.html"]
     Wait Until Page Contains Element    id=registrationForm    5s
     Input Text    id=loginInput    ${user}
@@ -34,10 +36,14 @@ Register to Jardeneer
     Input Text    id=phoneNumberInput    ${Téléphone}
     Input Text    id=emailInput    ${email}
     Select From List By Value    id=skillSelect    ${Niveau}
-    Sleep    2
+    Select From List By Value    id=roleSelect    ${role}
     Click Button    id=registrationButton
     Wait Until Page Contains Element    //p[contains(text(), "Votre inscription est désormais en attente de validation")]    5s
     Element Should Contain    //p[contains(text(), "Votre inscription est désormais en attente de validation")]    Votre inscription est désormais en attente de validation
+    Close Browser
+    Open Browser To Jardeneer
+    Login To Jardeneer    ${JDD_LoginA.user}    ${JDD_LoginA.password}
+    Validation d'un membre    ${Prénom}    ${Nom}    ${Niveau}    ${niveauM}
 
 
 *** Test Cases ***
