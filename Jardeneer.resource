@@ -188,14 +188,10 @@ Validation d'un membre
         Click Button    id=${niveauM}JardeenersNextButton
         Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
     ELSE IF   '${Niveau}' == 'BEGINNER'
-        ${niveauM}=    Set Variable    ${niveauM.rstrip()}
-        Click Button    id=${niveauM}JardeenersNextButton
-        ${niveauM}=    Set Variable    ${niveauM}s
+        Click Button    id=beginnerJardeenersNextButton
         Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
     ELSE IF  '${Niveau}' == 'EXPERT'
-        ${niveauM}=    Set Variable    ${niveauM.rstrip()}
-        Click Button    id=${niveauM}JardeenersNextButton
-        ${niveauM}=    Set Variable    ${niveauM}s
+        Click Button    id=expertJardeenersNextButton
         Page Should Contain Element    xpath=//*[@id="${niveauM}"]//input[@id="firstNameInput"][@value="${Prénom}"]
     END
     
